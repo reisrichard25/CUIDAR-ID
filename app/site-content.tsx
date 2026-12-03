@@ -294,7 +294,10 @@ export default function SiteContent({ section = "inicio", profileId }: { section
         <p>Quando alguém tem dificuldade para se comunicar, informações importantes podem não estar disponíveis. O Cuidar ID explora como uma identificação simples pode ajudar nesse primeiro contato.</p>
         <h2>Nosso propósito</h2><p>Reunir informações essenciais em uma ficha fácil de consultar, acessada por QR Code ou por uma etiqueta NFC configurada com o mesmo endereço.</p>
         <h2>Um projeto educacional</h2><p>Desenvolvido para a apresentação de Farmácia Inteligente, o projeto aproxima identificação, informação sobre medicamentos e comunicação acessível. Os cinco exemplos são inventados e não orientam tratamentos.</p>
-        <h2>Equipe</h2><p>Richard · Beatriz · Maria Eduarda · Yasmin Alves · Luciana</p>
+        <h2>Criação e desenvolvimento do site</h2>
+        <p><strong>Criado e desenvolvido por Richard Reis.</strong><br />Design de interface e programação.</p>
+        <p><small>© 2026 Richard Reis. Todos os direitos reservados ao design e ao código autoral do site.</small></p>
+        <h2>Equipe da feira</h2><p>Richard Reis · Beatriz · Maria Eduarda · Yasmin Alves · Luciana</p>
         <a className="primary-button dark" href="/demonstracao">Conhecer os cinco exemplos</a>
       </section>}
 
