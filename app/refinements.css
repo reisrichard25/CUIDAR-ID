@@ -728,3 +728,14 @@
 .contact-identity > div { min-width: 0; overflow-wrap: anywhere; }
 .allergy-banner strong,
 .native-row p { white-space: pre-line; }
+
+@media print {
+  body:has(.qr-sheet) * { visibility: visible; }
+  body:has(.temporary-qr) .temporary-profile-preview > :not(.profile-native),
+  body:has(.temporary-qr) .profile-native > :not(.temporary-qr) { display: none !important; }
+  body:has(.temporary-qr) .profile-native { margin: 0; padding: 0; }
+  .temporary-qr, .temporary-qr * { visibility: visible; color: #000; }
+  .temporary-qr { margin: 0; text-align: center; }
+  .temporary-qr img { width: 40mm; }
+  .temporary-qr h2, .temporary-qr p { font-size: 10pt; }
+}

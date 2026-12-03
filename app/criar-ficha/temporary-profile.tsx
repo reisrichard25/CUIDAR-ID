@@ -88,7 +88,7 @@ export default function TemporaryProfileExperience() {
   const [busy,setBusy]=useState(false);
   useEffect(()=>{
     let live=true;setQr("");setQrError(false);
-    if(active?.share){import("qrcode").then(({default:q})=>q.toDataURL(location.origin+active.share!.path,{width:360,margin:4})).then(v=>{if(live)setQr(v)}).catch(()=>{if(live)setQrError(true)})}
+    if(active?.share){import("qrcode").then(({default:q})=>q.toDataURL(location.origin+active.share!.path,{width:600,margin:4,errorCorrectionLevel:"M"})).then(v=>{if(live)setQr(v)}).catch(()=>{if(live)setQrError(true)})}
     return ()=>{live=false};
   },[active]);
   function update(key: keyof typeof initialForm, value: string) {
@@ -164,9 +164,9 @@ export default function TemporaryProfileExperience() {
           <div className="profile-context"><span>Ficha temporária</span><span className="demo-badge">Perfil fictício</span></div>
           <div className="profile-person"><div className="native-avatar" aria-hidden="true">{initials}</div><div><h1 id="temporary-profile-title">{active.name}</h1><p className="profile-age">{active.age}</p><p className="profile-updated">Criada em {active.createdAt}</p></div></div>
         </header>
-        {active.share && <section className="native-section"><h2>Escaneie para abrir a ficha</h2>
+        {active.share && <section className="native-section temporary-qr"><h2>Escaneie para abrir a ficha</h2>
           {qr?<img src={qr} width="260" height="260" style={{maxWidth:"100%",height:"auto"}} alt="QR Code desta ficha temporária"/>:<p role="status">{qrError?"Use o link abaixo.":"Preparando QR Code…"}</p>}
-          <p><a href={active.share.path}>Abrir ficha compartilhada</a></p><p>Válida até {new Date(active.share.expires).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}. Depois, crie outra simulação.</p></section>}
+          <div className="admin-actions no-print"><a href={active.share.path}>Abrir ficha compartilhada</a>{qr && <><a href={qr} download="cuidar-id-qr-temporario.png">Baixar QR Code</a><button type="button" onClick={()=>window.print()}>Imprimir QR Code</button></>}</div><p>Válida até {new Date(active.share.expires).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}. Depois, crie outra simulação.</p></section>}
         <section className={`allergy-banner ${allergyNeutral ? "allergy-neutral" : ""}`} aria-label="Alergias"><span className="allergy-symbol" aria-hidden="true">{allergyNeutral ? "✓" : "!"}</span><div><h2>{allergyNeutral ? "Alergias" : "Alergia informada"}</h2><strong>{active.allergies}</strong></div></section>
         <section className="native-section identity-section" aria-labelledby="temporary-id-title"><h2 id="temporary-id-title" className="native-section-title">Identificação</h2><div className="native-list">
           <div className="native-row"><span className="row-icon id-code-icon" aria-hidden="true">#</span><div><h3>Código temporário</h3><p>{active.code}</p></div></div>

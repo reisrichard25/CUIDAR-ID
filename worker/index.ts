@@ -3,7 +3,9 @@ import { profilesAPI } from "./profiles";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import handler from "vinext/server/app-router-entry";
 
-interface Env {
+import { groupSession, type GroupEnv } from "./group";
+
+interface Env extends GroupEnv {
   ASSETS: Fetcher;
   TEMP: KVNamespace;
   DB?: D1Database;
@@ -24,6 +26,7 @@ interface ExecutionContext {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/api/grupo/sessao") return groupSession(request, env);
     if (url.pathname === "/api/temporarias") return temporary(request, env.TEMP);
     if (url.pathname.startsWith("/api/")) return profilesAPI(request, env.DB, env.CUIDAR_ADMIN_EMAIL);
 

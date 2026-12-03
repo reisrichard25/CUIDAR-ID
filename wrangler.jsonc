@@ -5,6 +5,7 @@
   "compatibility_date": "2026-11-24",
   "compatibility_flags": ["nodejs_compat"],
   "kv_namespaces": [{"binding":"TEMP","id":"15d9512eadc04496aa92e14dac5f9905"}],
+  "ratelimits": [{"name":"GROUP_LOGIN_LIMIT","namespace_id":"70161","simple":{"limit":6,"period":60}}],
   "assets": {
     "binding": "ASSETS"
   }
