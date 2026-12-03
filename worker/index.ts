@@ -24,10 +24,16 @@ interface ExecutionContext {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/api/temporarias" || url.pathname.startsWith("/temporaria/")) return temporary(request, env.TEMP);
+    if (url.pathname === "/api/temporarias") return temporary(request, env.TEMP);
     if (url.pathname.startsWith("/api/")) return profilesAPI(request, env.DB, env.CUIDAR_ADMIN_EMAIL);
 
-    return handler.fetch(request, env, ctx);
+    const response = await handler.fetch(request, env, ctx);
+    if (!url.pathname.startsWith("/temporaria/")) return response;
+    const privateResponse = new Response(response.body, response);
+    privateResponse.headers.set("Cache-Control", "private, no-store");
+    privateResponse.headers.set("Referrer-Policy", "no-referrer");
+    privateResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return privateResponse;
   },
 };
 

@@ -720,3 +720,11 @@
   .app-admin-shell a,
   .app-admin-shell button { transition: none !important; }
 }
+
+/* Free text in temporary profiles can include long words and line breaks. */
+.profile-person h1,
+.allergy-banner > div,
+.native-row > div,
+.contact-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.allergy-banner strong,
+.native-row p { white-space: pre-line; }
