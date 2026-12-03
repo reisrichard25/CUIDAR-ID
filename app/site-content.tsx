@@ -297,7 +297,6 @@ export default function SiteContent({ section = "inicio", profileId }: { section
         <h2>Criação e desenvolvimento do site</h2>
         <p><strong>Criado e desenvolvido por Richard Reis.</strong><br />Design de interface e programação.</p>
         <p><small>© 2026 Richard Reis. Todos os direitos reservados ao design e ao código autoral do site.</small></p>
-        <h2>Equipe da feira</h2><p>Richard Reis · Beatriz · Maria Eduarda · Yasmin Alves · Luciana</p>
         <a className="primary-button dark" href="/demonstracao">Conhecer os cinco exemplos</a>
       </section>}
 
