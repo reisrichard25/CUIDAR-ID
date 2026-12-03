@@ -102,7 +102,10 @@ export default function Panel() {
     {allowed === null ? <p role="status">Verificando acesso…</p> : !allowed ?
       <section className="admin-card"><h2>Entrar no painel</h2><p>Use a senha da equipe para abrir os atalhos de impressão.</p>
       <form onSubmit={submit}><label className="field">Senha do grupo<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} maxLength={128} required /></label><button className="primary-button dark" disabled={busy}>{busy?"Entrando…":"Entrar"}</button></form></section>
-      : <><div className="admin-columns">
+      : <><section className="admin-card">
+      <h2>Apresentação na TV</h2><p>Abra os 10 slides em outra aba e selecione <strong>Tela cheia</strong>. A apresentação roda em loop.</p>
+      <div className="admin-actions"><a className="primary-button dark" href="/tv.html" target="_blank" rel="noopener noreferrer">Abrir slides para TV</a><a href="/tv.html" download="Cuidar_ID_TV.html">Baixar HTML para usar sem internet</a></div>
+      </section><div className="admin-columns">
       <section className="admin-card"><h2>Perfis predefinidos</h2><p>Escolha um dos cinco QR Codes prontos. Eles não têm o prazo de uma hora das fichas temporárias.</p><div className="admin-actions"><a href="/qr-codes">Abrir QR Codes para impressão</a></div></section>
       <section className="admin-card"><h2>Ficha temporária</h2><p>Crie uma ficha fictícia para guardar no painel. Você pode reimprimir o QR até apagar a ficha.</p><div className="admin-actions"><a href="/criar-ficha?grupo=1">Criar ficha temporária</a></div></section>
       </div><SavedProfiles/><button type="button" onClick={logout} disabled={busy}>Sair do painel</button></>}
