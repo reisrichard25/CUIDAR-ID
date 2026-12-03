@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 type TemporaryProfile = {
-  share?: {path:string; expires:number};
+  share?: {path:string; expires:number|null};
   hash: string;
   code: string;
   maskedCpf: string;
@@ -69,6 +69,8 @@ async function cpfHash(cpf: string) {
 }
 
 export default function TemporaryProfileExperience() {
+  const [keepInPanel,setKeepInPanel]=useState(false);
+  useEffect(()=>setKeepInPanel(new URLSearchParams(location.search).get("grupo")==="1"),[]);
   const [form, setForm] = useState(initialForm);
   const [profiles, setProfiles] = useState<TemporaryProfile[]>([]);
   const [active, setActive] = useState<TemporaryProfile | null>(null);
@@ -79,7 +81,7 @@ export default function TemporaryProfileExperience() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) || "[]") as TemporaryProfile[];
       setProfiles(saved);
-      if (saved[0]) setActive(saved[0]);
+      if (saved[0] && new URLSearchParams(location.search).get("grupo")!=="1") setActive(saved[0]);
     } catch { sessionStorage.removeItem(storageKey); }
   }, []);
 
@@ -102,7 +104,7 @@ export default function TemporaryProfileExperience() {
     if (digits.length !== 11) { setNotice("Use 11 números no CPF fictício."); return; }
     if (!fictional) { setNotice("Confirme que todos os dados são fictícios."); return; }
     const hash = await cpfHash(digits);
-    const existing = profiles.find(profile => profile.hash === hash);
+    const existing = !keepInPanel && profiles.find(profile => profile.hash === hash && profile.share?.expires != null && profile.share.expires > Date.now());
     if (existing) {
       setActive(existing);
       setNotice("Já existe uma ficha temporária para este CPF fictício nesta sessão. Abrimos a ficha existente.");
@@ -131,10 +133,10 @@ export default function TemporaryProfileExperience() {
     setBusy(true);
     try {
       const {hash: _hash,code: _code,maskedCpf: _cpf,birthDate: _birth,createdAt: _created,...publicFields}=profile;
-      const res=await fetch("/api/temporarias",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...publicFields,fictional:true})});
-      if(!res.ok)throw Error();
+      const res=await fetch("/api/temporarias",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...publicFields,fictional:true,keepInPanel})});
+      if(!res.ok)throw Error(res.status===401?"Entre novamente no painel para guardar a ficha.":"Não foi possível gerar o link. Seus campos foram mantidos; tente novamente.");
       profile.share=await res.json();
-    } catch {setNotice("Não foi possível gerar o link. Seus campos foram mantidos; tente novamente.");return} finally {setBusy(false)}
+    } catch (e) {setNotice(e instanceof Error && e.message ? e.message : "Não foi possível gerar o link. Tente novamente.");return} finally {setBusy(false)}
     const updated = [profile, ...profiles];
     sessionStorage.setItem(storageKey, JSON.stringify(updated));
     setProfiles(updated);
@@ -166,7 +168,7 @@ export default function TemporaryProfileExperience() {
         </header>
         {active.share && <section className="native-section temporary-qr"><h2>Escaneie para abrir a ficha</h2>
           {qr?<img src={qr} width="260" height="260" style={{maxWidth:"100%",height:"auto"}} alt="QR Code desta ficha temporária"/>:<p role="status">{qrError?"Use o link abaixo.":"Preparando QR Code…"}</p>}
-          <div className="admin-actions no-print"><a href={active.share.path}>Abrir ficha compartilhada</a>{qr && <><a href={qr} download="cuidar-id-qr-temporario.png">Baixar QR Code</a><button type="button" onClick={()=>window.print()}>Imprimir QR Code</button></>}</div><p>Válida até {new Date(active.share.expires).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}. Depois, crie outra simulação.</p></section>}
+          <div className="admin-actions no-print"><a href={active.share.path}>Abrir ficha compartilhada</a>{qr && <><a href={qr} download="cuidar-id-qr-temporario.png">Baixar QR Code</a><button type="button" onClick={()=>window.print()}>Imprimir QR Code</button></>}</div><p>{active.share.expires===null ? "Guardada no painel até o grupo apagar a ficha." : <>Válida até {new Date(active.share.expires).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}. Depois, crie outra simulação.</>}</p></section>}
         <section className={`allergy-banner ${allergyNeutral ? "allergy-neutral" : ""}`} aria-label="Alergias"><span className="allergy-symbol" aria-hidden="true">{allergyNeutral ? "✓" : "!"}</span><div><h2>{allergyNeutral ? "Alergias" : "Alergia informada"}</h2><strong>{active.allergies}</strong></div></section>
         <section className="native-section identity-section" aria-labelledby="temporary-id-title"><h2 id="temporary-id-title" className="native-section-title">Identificação</h2><div className="native-list">
           <div className="native-row"><span className="row-icon id-code-icon" aria-hidden="true">#</span><div><h3>Código temporário</h3><p>{active.code}</p></div></div>
@@ -186,8 +188,8 @@ export default function TemporaryProfileExperience() {
           <div className="native-row"><span className="row-icon mobility-icon" aria-hidden="true">↔</span><div><h3>Mobilidade</h3><p>{active.mobility}</p></div></div>
           <div className="native-row"><span className="row-icon contact-icon" aria-hidden="true">☎</span><div><h3>Contato de emergência</h3><p>{active.contact} · {active.contactPhone}</p></div></div>
         </div></section>
-        <aside className="temporary-privacy-note"><strong>Simulação educacional</strong><p>Apagar a cópia desta aba não desativa um link já criado. O link expira em uma hora. Use somente dados fictícios.</p></aside>
-        <div className="temporary-actions"><button className="primary-button dark" onClick={startAnother}>Criar outra simulação</button><button className="secondary-danger" onClick={clearSession}>Apagar fichas desta sessão</button><a href="/">Voltar ao início</a></div>
+        <aside className="temporary-privacy-note"><strong>Simulação educacional</strong><p>Limpar esta aba não apaga a ficha compartilhada. Para desativar o QR antes do prazo, use o Painel do grupo. Use somente dados fictícios.</p></aside>
+        <div className="temporary-actions"><button className="primary-button dark" onClick={startAnother}>Criar outra simulação</button><button className="secondary-danger" onClick={clearSession}>Apagar fichas desta sessão</button><a href={keepInPanel ? "/painel" : "/"}>{keepInPanel ? "Voltar ao Painel do grupo" : "Voltar ao início"}</a></div>
       </section>
     </main>;
   }
@@ -197,7 +199,7 @@ export default function TemporaryProfileExperience() {
     <section className="temporary-form-card" aria-labelledby="temporary-form-title">
       <p className="eyebrow">EXPERIÊNCIA TEMPORÁRIA</p>
       <h1 id="temporary-form-title">Crie uma ficha de demonstração.</h1>
-      <p className="temporary-intro">Veja como seria o cadastro do Cuidar ID. Ao criar a ficha, você recebe um QR Code válido por uma hora. Quem tiver o link poderá ler as informações fictícias em outro celular. O CPF e a data de nascimento não são compartilhados.</p>
+      <p className="temporary-intro">{keepInPanel ? "O QR ficará disponível até o grupo apagar a ficha no painel." : "O QR Code é válido por uma hora."} Quem tiver o link poderá ler as informações fictícias em outro celular. O CPF e a data de nascimento não são compartilhados.</p>{keepInPanel && <a href="/painel">Voltar ao Painel do grupo</a>}
       <div className="temporary-warning" role="note"><strong>Não use seus dados reais.</strong><span>Digite somente informações inventadas. O CPF será usado apenas para simular a regra de uma ficha por pessoa.</span></div>
       {notice && <div className="temporary-status error" role="alert">{notice}</div>}
       {profiles.length > 0 && <div className="session-summary"><strong>{profiles.length} ficha{profiles.length > 1 ? "s" : ""} nesta sessão</strong><button type="button" onClick={() => setActive(profiles[0])}>Abrir a mais recente</button></div>}

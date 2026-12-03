@@ -739,3 +739,10 @@
   .temporary-qr img { width: 40mm; }
   .temporary-qr h2, .temporary-qr p { font-size: 10pt; }
 }
+
+.group-qr-card { margin: 16px 0 0; }
+@media print {
+  .group-qr-card { margin: 0; text-align: center; }
+  .group-qr-card img { width: 40mm; }
+  .group-qr-card h3 { font-size: 10pt; }
+}

@@ -1,4 +1,4 @@
-import { temporary } from "./temporary";
+import { groupProfiles, temporary } from "./temporary";
 import { profilesAPI } from "./profiles";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import handler from "vinext/server/app-router-entry";
@@ -27,7 +27,8 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/grupo/sessao") return groupSession(request, env);
-    if (url.pathname === "/api/temporarias") return temporary(request, env.TEMP);
+    if (url.pathname === "/api/grupo/fichas" || url.pathname.startsWith("/api/grupo/fichas/")) return groupProfiles(request, env.TEMP, env);
+    if (url.pathname === "/api/temporarias") return temporary(request, env.TEMP, env);
     if (url.pathname.startsWith("/api/")) return profilesAPI(request, env.DB, env.CUIDAR_ADMIN_EMAIL);
 
     const response = await handler.fetch(request, env, ctx);

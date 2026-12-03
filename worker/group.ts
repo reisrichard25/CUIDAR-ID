@@ -18,6 +18,15 @@ function reply(body:object, status=200, session?:string) {
   return Response.json(body, {status, headers});
 }
 
+export async function groupAuthorized(request: Request, env: GroupEnv) {
+  const signing = env.CUIDAR_GROUP_AUTH?.split(":")[1];
+  const token = request.headers.get("Cookie")?.split(/;\s*/).find(v=>v.startsWith(cookie+"="))?.slice(cookie.length+1);
+  const match = /^(\d{10})\.([a-f0-9]{64})$/.exec(token ?? "");
+  if (!signing || !/^[a-f0-9]{64}$/.test(signing) || !match || Number(match[1]) <= Math.floor(Date.now()/1000)) return false;
+  const key = await crypto.subtle.importKey("raw", decode(signing), {name:"HMAC",hash:"SHA-256"}, false, ["verify"]);
+  return crypto.subtle.verify("HMAC", key, decode(match[2]), enc.encode(match[1]));
+}
+
 export async function groupSession(request: Request, env: GroupEnv) {
   const configured = env.CUIDAR_GROUP_AUTH?.split(":");
   const now = Math.floor(Date.now()/1000);
@@ -26,12 +35,7 @@ export async function groupSession(request: Request, env: GroupEnv) {
   }
   const [passwordHash, signing] = configured;
   const key = () => crypto.subtle.importKey("raw", decode(signing), {name:"HMAC",hash:"SHA-256"}, false, ["sign","verify"]);
-  if(request.method==="GET"){
-    const token = request.headers.get("Cookie")?.split(/;\s*/).find(v=>v.startsWith(cookie+"="))?.slice(cookie.length+1);
-    const match = /^(\d{10})\.([a-f0-9]{64})$/.exec(token ?? "");
-    const allowed = !!match && Number(match[1])>now && await crypto.subtle.verify("HMAC", await key(), decode(match[2]), enc.encode(match[1]));
-    return reply({allowed});
-  }
+  if(request.method==="GET")return reply({allowed:await groupAuthorized(request,env)});
   if(request.headers.get("Origin")!==new URL(request.url).origin) return reply({error:"Origem inválida."},403);
   if(request.method==="DELETE")return reply({allowed:false},200,cookieHeader("",0));
   if(request.method!=="POST")return reply({error:"Método inválido."},405);
